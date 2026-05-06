@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mira — Direção e Movimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F9F6F0;
+  --linen:#EDE8E0;
+  --sand:#C8B99A;
+  --bronze:#C8A87A;
+  --bronze-dark:#8B6A3E;
+  --mahogany:#2C1F0E;
+  --ebony:#1A1008;
+  --ink:#3D2D15;
+  --muted:#7A6548;
+  --warm-white:#FDFAF5;
+  --sand-light:rgba(200,185,154,0.3);
+}
+html{scroll-behavior:smooth}
+body{
+  background-color:var(--cream);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  font-family:'Inter',sans-serif;
+  color:var(--ink);
+  overflow-x:hidden;
+}
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:0 6vw;
+  height:72px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(249,246,240,0.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(200,185,154,0.25);
+  transition:all 0.3s ease;
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-weight:700;font-size:22px;
+  color:var(--mahogany);
+  letter-spacing:-0.02em;
+  text-decoration:none;
+}
+.nav-logo span{color:var(--bronze);}
+.nav-links{display:flex;align-items:center;gap:2rem;}
+.nav-links a{
+  font-size:13px;font-weight:500;
+  color:var(--muted);text-decoration:none;
+  letter-spacing:0.02em;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--mahogany);}
+.nav-cta{
+  background:var(--bronze);
+  color:var(--ebony);
+  font-size:13px;font-weight:600;
+  padding:9px 22px;border-radius:99px;
+  text-decoration:none;letter-spacing:0.02em;
+  transition:all 0.2s;border:none;cursor:pointer;
+}
+.nav-cta:hover{background:var(--bronze-dark);color:var(--warm-white);}
+/* HERO */
+.hero{
+  min-height:100vh;
+  padding:120px 6vw 80px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4rem;
+  align-items:center;
+}
+.hero-eyebrow{
+  font-size:11px;font-weight:600;
+  letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1.75rem;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.hero-eyebrow::before{
+  content:'';display:block;
+  width:32px;height:1px;background:var(--sand);
+}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-weight:700;font-size:clamp(48px,5.5vw,80px);
+  line-height:1.08;letter-spacing:-0.025em;
+  color:var(--mahogany);margin-bottom:1.5rem;
+}
+.hero h1 em{
+  font-style:italic;color:var(--bronze-dark);
+}
+.hero-sub{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:clamp(17px,1.4vw,20px);
+  color:var(--muted);line-height:1.65;
+  max-width:520px;margin-bottom:2.5rem;
+}
+.hero-ctas{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:3rem;}
+.btn-primary{
+  background:var(--bronze);color:var(--ebony);
+  font-size:14px;font-weight:600;padding:14px 32px;
+  border-radius:99px;text-decoration:none;
+  transition:all 0.25s;letter-spacing:0.02em;
+  border:none;cursor:pointer;
+}
+.btn-primary:hover{background:var(--bronze-dark);color:var(--warm-white);transform:translateY(-1px);}
+.btn-ghost{
+  background:transparent;color:var(--mahogany);
+  font-size:14px;font-weight:500;padding:13px 28px;
+  border-radius:99px;text-decoration:none;
+  border:1px solid var(--sand);
+  transition:all 0.25s;letter-spacing:0.02em;cursor:pointer;
+}
+.btn-ghost:hover{background:var(--linen);border-color:var(--bronze);}
+.hero-stats{
+  display:flex;gap:2.5rem;flex-wrap:wrap;
+  padding-top:2rem;
+  border-top:1px solid rgba(200,185,154,0.4);
+}
+.hero-stat{}
+.hero-stat-num{
+  font-family:'Playfair Display',serif;
+  font-size:28px;font-weight:700;color:var(--mahogany);
+}
+.hero-stat-label{
+  font-size:12px;color:var(--muted);letter-spacing:0.04em;margin-top:2px;
+}
+/* LAPTOP VISUAL */
+.hero-visual{
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.laptop-wrap{
+  position:relative;
+  animation:float 5s ease-in-out infinite;
+}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate3d(1,0,0,0deg)}
+  50%{transform:translateY(-12px) rotate3d(1,0,0,1deg)}
+}
+.laptop{
+  width:480px;max-width:90%;
+  transform:perspective(1200px) rotateY(-8deg) rotateX(4deg);
+  filter:drop-shadow(0 40px 80px rgba(44,31,14,0.25));
+}
+.laptop-body{
+  background:linear-gradient(145deg,#2a2a2a,#1a1a1a);
+  border-radius:12px 12px 4px 4px;
+  padding:10px;
+  position:relative;
+}
+.laptop-screen{
+  background:#0f0f14;
+  border-radius:6px;
+  padding:16px;
+  aspect-ratio:16/10;
+  overflow:hidden;
+  position:relative;
+}
+.screen-glow{
+  position:absolute;top:-40%;left:20%;
+  width:60%;height:80%;
+  background:radial-gradient(ellipse,rgba(200,168,122,0.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.screen-ui{
+  display:grid;grid-template-rows:auto 1fr;gap:8px;height:100%;
+}
+.screen-topbar{
+  display:flex;align-items:center;gap:6px;
+  padding-bottom:8px;border-bottom:1px solid rgba(200,185,154,0.1);
+}
+.screen-dots{display:flex;gap:4px;}
+.screen-dots span{
+  width:7px;height:7px;border-radius:50%;
+  display:block;
+}
+.screen-dots span:nth-child(1){background:#ff5f57;}
+.screen-dots span:nth-child(2){background:#febc2e;}
+.screen-dots span:nth-child(3){background:#28c840;}
+.screen-title{
+  font-size:10px;color:rgba(200,185,154,0.5);
+  margin-left:8px;letter-spacing:0.06em;
+  font-family:'Inter',sans-serif;
+}
+.screen-content{
+  display:grid;grid-template-columns:120px 1fr;gap:8px;
+}
+.screen-sidebar{
+  background:rgba(255,255,255,0.02);
+  border-radius:4px;padding:8px;
+}
+.screen-nav-item{
+  padding:5px 6px;border-radius:3px;
+  font-size:8px;color:rgba(200,185,154,0.4);
+  margin-bottom:2px;letter-spacing:0.04em;
+  font-family:'Inter',sans-serif;
+}
+.screen-nav-item.active{
+  background:rgba(200,168,122,0.12);
+  color:rgba(200,168,122,0.8);
+}
+.screen-main{display:flex;flex-direction:column;gap:6px;}
+.screen-card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(200,185,154,0.08);
+  border-radius:4px;padding:8px;
+}
+.screen-card-label{
+  font-size:7px;color:rgba(200,185,154,0.4);
+  letter-spacing:0.08em;text-transform:uppercase;
+  margin-bottom:4px;font-family:'Inter',sans-serif;
+}
+.screen-card-val{
+  font-size:14px;font-weight:600;color:rgba(200,168,122,0.7);
+  font-family:'Playfair Display',serif;
+}
+.screen-bars{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:4px;}
+.screen-bar{
+  flex:1;border-radius:2px 2px 0 0;
+  background:rgba(200,168,122,0.15);
+  animation:barGrow 2s ease-out infinite alternate;
+}
+@keyframes barGrow{
+  from{opacity:0.4}to{opacity:1}
+}
+.screen-bar:nth-child(2){height:60%;animation-delay:0.2s;}
+.screen-bar:nth-child(3){height:80%;animation-delay:0.4s;}
+.screen-bar:nth-child(4){height:50%;animation-delay:0.1s;}
+.screen-bar:nth-child(5){height:90%;animation-delay:0.3s;}
+.screen-bar:nth-child(6){height:70%;animation-delay:0.5s;}
+.screen-line{
+  height:6px;border-radius:99px;
+  background:rgba(200,185,154,0.08);
+  margin:3px 0;
+  position:relative;overflow:hidden;
+}
+.screen-line::after{
+  content:'';position:absolute;top:0;left:-100%;
+  width:60%;height:100%;
+  background:rgba(200,168,122,0.25);
+  animation:scanline 3s ease-in-out infinite;
+}
+@keyframes scanline{
+  0%{left:-60%}100%{left:160%}
+}
+.laptop-base{
+  background:linear-gradient(180deg,#2a2a2a,#222);
+  height:14px;border-radius:0 0 8px 8px;
+  position:relative;
+}
+.laptop-base::after{
+  content:'';position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:40%;height:3px;
+  background:rgba(255,255,255,0.05);
+  border-radius:0 0 4px 4px;
+}
+.laptop-stand{
+  width:60%;height:4px;
+  background:linear-gradient(180deg,#222,#1a1a1a);
+  margin:0 auto;border-radius:0 0 4px 4px;
+}
+.hero-glow{
+  position:absolute;
+  width:400px;height:400px;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(200,168,122,0.1) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+/* CREDIBILITY BAR */
+.cred-bar{
+  background:var(--linen);
+  border-top:1px solid var(--sand-light);
+  border-bottom:1px solid var(--sand-light);
+  padding:20px 6vw;
+  display:flex;align-items:center;gap:0;
+  overflow:hidden;
+}
+.cred-item{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0 2.5rem;
+  font-size:13px;font-weight:500;color:var(--muted);
+  white-space:nowrap;
+}
+.cred-item:first-child{padding-left:0;}
+.cred-item::after{
+  content:'';display:block;
+  width:1px;height:20px;
+  background:var(--sand);
+  margin-left:2.5rem;
+}
+.cred-item:last-child::after{display:none;}
+.cred-badge{
+  background:var(--mahogany);color:var(--warm-white);
+  font-size:10px;font-weight:600;letter-spacing:0.1em;
+  text-transform:uppercase;padding:4px 10px;border-radius:4px;
+}
+/* SECTIONS COMMON */
+section{padding:100px 6vw;}
+.section-label{
+  font-size:11px;font-weight:600;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:1.25rem;
+  display:flex;align-items:center;gap:0.75rem;
+}
+.section-label::before{
+  content:'';width:24px;height:1px;background:var(--bronze);display:block;
+}
+h2.section-title{
+  font-family:'Playfair Display',serif;
+  font-weight:700;font-size:clamp(36px,3.5vw,54px);
+  line-height:1.1;letter-spacing:-0.02em;
+  color:var(--mahogany);margin-bottom:1.5rem;
+}
+/* ABOUT */
+.about{background:var(--cream);}
+.about-inner{max-width:800px;}
+.about-quote{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-weight:400;
+  font-size:clamp(20px,2vw,26px);
+  color:var(--ink);line-height:1.6;
+  margin-bottom:2rem;
+}
+.about-body{
+  font-size:17px;line-height:1.8;color:var(--muted);
+  margin-bottom:2.5rem;
+}
+.about-metrics{
+  display:flex;gap:3rem;flex-wrap:wrap;
+  padding-top:2rem;border-top:1px solid rgba(200,185,154,0.4);
+}
+.metric-num{
+  font-family:'Playfair Display',serif;
+  font-size:36px;font-weight:700;color:var(--mahogany);
+}
+.metric-label{font-size:13px;color:var(--muted);margin-top:2px;}
+/* SERVICES — dark */
+.services{background:var(--mahogany);padding:100px 6vw;}
+.services .section-label{color:var(--sand);}
+.services .section-label::before{background:var(--bronze);}
+.services h2.section-title{color:var(--warm-white);}
+.services-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:rgba(200,185,154,0.1);
+  border:1px solid rgba(200,185,154,0.1);
+  border-radius:12px;overflow:hidden;
+  margin-top:3rem;
+}
+.service-card{
+  background:rgba(255,255,255,0.025);
+  padding:2.25rem 2rem;
+  position:relative;
+  transition:background 0.3s;
+  cursor:default;
+}
+.service-card:hover{background:rgba(200,168,122,0.06);}
+.service-num{
+  font-family:'Playfair Display',serif;
+  font-size:48px;font-style:italic;font-weight:400;
+  color:var(--bronze);opacity:0.25;
+  position:absolute;top:1.5rem;right:1.75rem;
+  line-height:1;
+}
+.service-title{
+  font-size:18px;font-weight:500;
+  color:var(--warm-white);margin-bottom:0.75rem;
+  line-height:1.3;
+}
+.service-desc{
+  font-size:14px;color:rgba(160,128,96,0.9);
+  line-height:1.7;margin-bottom:1.5rem;
+}
+.service-tag{
+  display:inline-block;
+  font-size:10px;font-weight:600;letter-spacing:0.08em;
+  color:var(--sand);border:1px solid rgba(200,185,154,0.25);
+  padding:4px 10px;border-radius:99px;
+}
+/* DIFFERENTIATORS */
+.diff{background:var(--cream);}
+.diff-inner{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:5rem;align-items:start;
+}
+.diff-left h2{margin-bottom:1.5rem;}
+.diff-left p{
+  font-size:16px;color:var(--muted);
+  line-height:1.75;
+}
+.diff-blocks{display:flex;flex-direction:column;gap:0;}
+.diff-block{
+  padding:1.75rem 0 1.75rem 1.5rem;
+  border-left:2px solid var(--bronze);
+  border-bottom:1px solid rgba(200,185,154,0.2);
+}
+.diff-block:last-child{border-bottom:none;}
+.diff-block-title{
+  font-size:17px;font-weight:500;color:var(--mahogany);
+  margin-bottom:0.5rem;
+}
+.diff-block-desc{font-size:14px;color:var(--muted);line-height:1.65;}
+/* PROCESS */
+.process{
+  background:var(--linen);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+}
+.process-steps{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:0;margin-top:3.5rem;
+  position:relative;
+}
+.process-steps::before{
+  content:'';position:absolute;
+  top:28px;left:10%;right:10%;
+  height:1px;background:var(--sand);
+  z-index:0;
+}
+.process-step{
+  text-align:center;padding:0 1rem;
+  position:relative;z-index:1;
+}
+.step-num{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--cream);border:1px solid var(--sand);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1.25rem;
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-style:italic;color:var(--bronze-dark);
+  transition:all 0.3s;
+}
+.process-step:hover .step-num{
+  background:var(--mahogany);color:var(--warm-white);border-color:var(--mahogany);
+}
+.step-title{font-size:14px;font-weight:600;color:var(--mahogany);margin-bottom:0.5rem;}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+/* TESTIMONIAL */
+.testimonial{
+  background:var(--ebony);
+  padding:120px 6vw;text-align:center;
+}
+.quote-mark{
+  font-family:'Playfair Display',serif;
+  font-size:120px;font-weight:700;
+  color:var(--bronze);opacity:0.2;
+  line-height:0.5;margin-bottom:2rem;
+  display:block;
+}
+.quote-text{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:clamp(20px,2vw,26px);
+  color:var(--warm-white);line-height:1.65;
+  max-width:720px;margin:0 auto 2rem;
+}
+.quote-author{
+  font-size:13px;color:rgba(160,128,96,0.8);
+  letter-spacing:0.06em;
+}
+/* ECOSYSTEM */
+.ecosystem{background:var(--cream);}
+.ecosystem-grid{
+  display:flex;flex-wrap:wrap;gap:0.6rem;
+  margin-top:2.5rem;
+}
+.eco-pill{
+  background:var(--linen);
+  border:1px solid var(--sand);
+  border-radius:99px;
+  padding:9px 18px;
+  font-size:13px;font-weight:500;color:var(--ink);
+  transition:all 0.25s;cursor:default;
+}
+.eco-pill:hover{background:var(--mahogany);color:var(--warm-white);border-color:var(--mahogany);}
+/* FINAL CTA */
+.final-cta{
+  background:var(--mahogany);
+  padding:120px 6vw;text-align:center;
+  position:relative;overflow:hidden;
+}
+.final-cta::before{
+  content:'';position:absolute;
+  top:-200px;left:50%;transform:translateX(-50%);
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(200,168,122,0.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+.final-cta h2{
+  color:var(--warm-white);margin-bottom:1rem;
+  max-width:700px;margin-left:auto;margin-right:auto;margin-bottom:1.25rem;
+}
+.final-cta p{
+  font-size:17px;color:rgba(160,128,96,0.85);
+  max-width:520px;margin:0 auto 3rem;line-height:1.7;
+}
+/* CONTACT */
+.contact{background:var(--cream);}
+.contact-inner{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:5rem;align-items:start;
+}
+.contact-form{display:flex;flex-direction:column;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group label{font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);}
+.form-group input,
+.form-group textarea,
+.form-group select{
+  background:var(--linen);
+  border:1px solid var(--sand);
+  border-radius:8px;
+  padding:13px 16px;
+  font-size:15px;font-family:'Inter',sans-serif;
+  color:var(--ink);
+  outline:none;transition:border-color 0.2s;
+  appearance:none;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus{border-color:var(--bronze);}
+.form-group textarea{min-height:120px;resize:vertical;}
+/* FOOTER */
+footer{
+  background:var(--ebony);
+  padding:60px 6vw 30px;
+}
+.footer-top{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;
+  gap:3rem;padding-bottom:3rem;
+  border-bottom:1px solid rgba(200,185,154,0.1);
+}
+.footer-brand-name{
+  font-family:'Playfair Display',serif;
+  font-weight:700;font-size:26px;color:var(--warm-white);
+  letter-spacing:-0.02em;margin-bottom:0.5rem;
+}
+.footer-brand-name span{color:var(--bronze);}
+.footer-tagline{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:14px;color:var(--muted);
+  margin-bottom:1.25rem;
+}
+.footer-col-title{
+  font-size:11px;font-weight:600;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--sand);margin-bottom:1rem;
+}
+.footer-links{display:flex;flex-direction:column;gap:0.5rem;}
+.footer-links a{
+  font-size:14px;color:rgba(122,101,72,0.8);
+  text-decoration:none;transition:color 0.2s;
+}
+.footer-links a:hover{color:var(--bronze);}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:1.5rem;
+}
+.footer-copy{font-size:12px;color:rgba(122,101,72,0.5);}
+.footer-partner{
+  font-size:11px;font-weight:600;letter-spacing:0.08em;
+  text-transform:uppercase;color:rgba(200,185,154,0.4);
+}
+/* SCROLL REVEAL */
+.reveal{
+  opacity:0;transform:translateY(32px);
+  transition:opacity 0.7s ease,transform 0.7s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-delay-1{transition-delay:0.1s;}
+.reveal-delay-2{transition-delay:0.2s;}
+.reveal-delay-3{transition-delay:0.3s;}
+.reveal-delay-4{transition-delay:0.4s;}
+/* MOBILE */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding:100px 5vw 60px;}
+  .hero-visual{display:none;}
+  .hero-stats{gap:1.5rem;}
+  .services-grid{grid-template-columns:1fr;}
+  .diff-inner{grid-template-columns:1fr;}
+  .diff-left{margin-bottom:1rem;}
+  .process-steps{grid-template-columns:1fr 1fr;gap:2rem;}
+  .process-steps::before{display:none;}
+  .contact-inner{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr 1fr;gap:2rem;}
+  .nav-links{display:none;}
+  section{padding:70px 5vw;}
+}
+@media(max-width:600px){
+  .cred-bar{flex-direction:column;align-items:flex-start;gap:1rem;}
+  .cred-item::after{display:none;}
+  .cred-item{padding:0;}
+  .services-grid{border-radius:8px;}
+  .footer-top{grid-template-columns:1fr;}
+  .footer-bottom{flex-direction:column;gap:1rem;text-align:center;}
+  .process-steps{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#inicio" class="nav-logo">Mir<span>a</span></a>
+  <div class="nav-links">
+    <a href="#sobre">Sobre</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#diferenciais">Diferenciais</a>
+    <a href="#contato">Contato</a>
+  </div>
+  <a href="#contato" class="nav-cta">Iniciar conversa</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-text">
+    <div class="hero-eyebrow">Parceiro Microsoft · Azure · M365 · IA</div>
+    <h1>Tecnologia que sabe para <em>onde vai.</em></h1>
+    <p class="hero-sub">Implementamos o ecossistema Microsoft, treinamos equipes e construímos IA — para empresas que não aceitam tecnologia pela metade.</p>
+    <div class="hero-ctas">
+      <a href="#contato" class="btn-primary">Iniciar conversa</a>
+      <a href="#servicos" class="btn-ghost">Ver soluções</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">50+</div>
+        <div class="hero-stat-label">Implementações</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">200+</div>
+        <div class="hero-stat-label">Profissionais treinados</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">30+</div>
+        <div class="hero-stat-label">Projetos de IA</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-glow"></div>
+    <div class="laptop-wrap">
+      <div class="laptop">
+        <div class="laptop-body">
+          <div class="laptop-screen">
+            <div class="screen-glow"></div>
+            <div class="screen-ui">
+              <div class="screen-topbar">
+                <div class="screen-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="screen-title">MIRA · AZURE DASHBOARD</div>
+              </div>
+              <div class="screen-content">
+                <div class="screen-sidebar">
+                  <div class="screen-nav-item active">Overview</div>
+                  <div class="screen-nav-item">Azure AD</div>
+                  <div class="screen-nav-item">M365</div>
+                  <div class="screen-nav-item">Defender</div>
+                  <div class="screen-nav-item">Copilot</div>
+                  <div class="screen-nav-item">Power BI</div>
+                </div>
+                <div class="screen-main">
+                  <div class="screen-card">
+                    <div class="screen-card-label">Usuários ativos</div>
+                    <div class="screen-card-val">2.847</div>
+                    <div class="screen-bars">
+                      <div class="screen-bar" style="height:40%"></div>
+                      <div class="screen-bar" style="height:60%"></div>
+                      <div class="screen-bar" style="height:80%"></div>
+                      <div class="screen-bar" style="height:50%"></div>
+                      <div class="screen-bar" style="height:90%"></div>
+                      <div class="screen-bar" style="height:70%"></div>
+                    </div>
+                  </div>
+                  <div class="screen-card">
+                    <div class="screen-card-label">Segurança</div>
+                    <div class="screen-line"></div>
+                    <div class="screen-line" style="width:80%"></div>
+                    <div class="screen-line" style="width:60%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="laptop-base"></div>
+        <div class="laptop-stand"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREDIBILITY BAR -->
+<div class="cred-bar">
+  <div class="cred-item">
+    <span class="cred-badge">Parceiro Oficial</span>
+    Microsoft Partner
+  </div>
+  <div class="cred-item">50+ Implementações Concluídas</div>
+  <div class="cred-item">200+ Profissionais Capacitados</div>
+  <div class="cred-item">30+ Projetos de IA Entregues</div>
+</div>
+
+<!-- ABOUT -->
+<section class="about reveal" id="sobre">
+  <div class="about-inner">
+    <div class="section-label">Sobre a Mira</div>
+    <p class="about-quote">"Nascemos com uma convicção: tecnologia não é o destino. É o caminho."</p>
+    <p class="about-body">A Mira existe para dar direção. Não implementamos software — construímos infraestruturas que crescem com o negócio. Não treinamos por treinar — formamos equipes que realmente usam o que têm. E quando aplicamos IA, é para resolver problemas reais, não para impressionar em reunião.</p>
+    <div class="about-metrics">
+      <div class="reveal reveal-delay-1">
+        <div class="metric-num">50+</div>
+        <div class="metric-label">Implementações</div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="metric-num">200+</div>
+        <div class="metric-label">Profissionais</div>
+      </div>
+      <div class="reveal reveal-delay-3">
+        <div class="metric-num">30+</div>
+        <div class="metric-label">Projetos de IA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="servicos">
+  <div class="section-label">Serviços</div>
+  <h2 class="section-title">Cinco frentes.<br>Um ecossistema.</h2>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-title">Segurança e Conformidade</div>
+      <div class="service-desc">Blindamos sua operação com proteção de identidade, prevenção de perda de dados e arquitetura Zero Trust. Sua empresa em total conformidade com a LGPD.</div>
+      <div class="service-tag">via Defender, Purview & Entra ID</div>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <div class="service-title">Infraestrutura Escalável</div>
+      <div class="service-desc">Projetamos ambientes em nuvem que crescem com seu negócio. Alta disponibilidade, recuperação de desastres e otimização de custos.</div>
+      <div class="service-tag">via Microsoft Azure</div>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <div class="service-title">Produtividade sem Atrito</div>
+      <div class="service-desc">Criamos ambientes de trabalho digital onde comunicação, colaboração e gestão de documentos fluem sem ruído. Sua equipe faz mais, em menos tempo.</div>
+      <div class="service-tag">via M365, Teams & SharePoint</div>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-num">04</div>
+      <div class="service-title">IA que Trabalha por Você</div>
+      <div class="service-desc">Automatizamos tarefas, extraímos insights de dados e aceleramos decisões estratégicas com inteligência artificial aplicada ao seu dia a dia.</div>
+      <div class="service-tag">via Copilot, Azure AI & Power Platform</div>
+    </div>
+    <div class="service-card reveal reveal-delay-4">
+      <div class="service-num">05</div>
+      <div class="service-title">Capacitação e Cultura Digital</div>
+      <div class="service-desc">Sua empresa já paga pelas ferramentas. Nós garantimos que seu time saiba usá-las de verdade. Treinamentos práticos com instrutores certificados.</div>
+      <div class="service-tag">via Microsoft Learn & Certificados</div>
+    </div>
+    <div class="service-card reveal" style="background:rgba(200,168,122,0.05);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;border:1px dashed rgba(200,185,154,0.15);">
+      <div style="font-family:'Playfair Display',serif;font-size:28px;font-style:italic;color:var(--bronze);opacity:0.6;margin-bottom:0.75rem;">Direção e<br>Movimento.</div>
+      <a href="#contato" class="btn-primary" style="font-size:13px;padding:10px 22px;">Falar com especialista</a>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENTIATORS -->
+<section class="diff" id="diferenciais">
+  <div class="diff-inner">
+    <div class="diff-left reveal">
+      <div class="section-label">Diferenciais</div>
+      <h2 class="section-title">Expertise que já provou seu valor.</h2>
+      <p>Parceiro Microsoft com time certificado, metodologia comprovada e presença real após a entrega. Não somos uma empresa de produto — somos uma empresa de resultado.</p>
+    </div>
+    <div class="diff-blocks">
+      <div class="diff-block reveal">
+        <div class="diff-block-title">Parceiro Microsoft</div>
+        <div class="diff-block-desc">Credencial oficial que garante acesso prioritário a suporte, recursos e atualizações da Microsoft.</div>
+      </div>
+      <div class="diff-block reveal reveal-delay-1">
+        <div class="diff-block-title">Equipe Certificada</div>
+        <div class="diff-block-desc">Profissionais com certificações Microsoft ativas em todas as especialidades da empresa.</div>
+      </div>
+      <div class="diff-block reveal reveal-delay-2">
+        <div class="diff-block-title">IA com Propósito</div>
+        <div class="diff-block-desc">Automações desenhadas para resultado mensurável, não apenas demonstração de tecnologia.</div>
+      </div>
+      <div class="diff-block reveal reveal-delay-3">
+        <div class="diff-block-title">Suporte Contínuo</div>
+        <div class="diff-block-desc">Presença real após a entrega. Porque implementar é só o começo de uma transformação duradoura.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div style="text-align:center;max-width:600px;margin:0 auto 0;">
+    <div class="section-label" style="justify-content:center;">Como trabalhamos</div>
+    <h2 class="section-title" style="color:var(--mahogany);">Cinco passos.<br>Zero improviso.</h2>
+  </div>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Diagnóstico</div>
+      <div class="step-desc">Mapeamos o ambiente atual e os objetivos reais do negócio</div>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-title">Arquitetura</div>
+      <div class="step-desc">Desenhamos a solução ideal dentro do ecossistema Microsoft</div>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-title">Implementação</div>
+      <div class="step-desc">Executamos com rigor técnico e sem interrupção da operação</div>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <div class="step-title">Capacitação</div>
+      <div class="step-desc">Treinamos as equipes para que a tecnologia seja realmente usada</div>
+    </div>
+    <div class="process-step reveal reveal-delay-4">
+      <div class="step-num">05</div>
+      <div class="step-title">Evolução</div>
+      <div class="step-desc">Monitoramos e expandimos com IA e automação contínua</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testimonial">
+  <span class="quote-mark">"</span>
+  <p class="quote-text reveal">A Mira reorganizou todo o nosso ambiente Microsoft 365 em poucas semanas. Ganhamos clareza, segurança e velocidade.</p>
+  <p class="quote-author reveal">Carolina Mendes · Diretora de TI, Vector Logística</p>
+</section>
+
+<!-- ECOSYSTEM -->
+<section class="ecosystem">
+  <div class="section-label">Ecossistema</div>
+  <h2 class="section-title">Cada ferramenta.<br>Dominada.</h2>
+  <div class="ecosystem-grid reveal">
+    <div class="eco-pill">Azure</div>
+    <div class="eco-pill">Microsoft 365</div>
+    <div class="eco-pill">Teams</div>
+    <div class="eco-pill">SharePoint</div>
+    <div class="eco-pill">Power Platform</div>
+    <div class="eco-pill">Intune</div>
+    <div class="eco-pill">Microsoft Defender</div>
+    <div class="eco-pill">Azure OpenAI</div>
+    <div class="eco-pill">Copilot Studio</div>
+    <div class="eco-pill">Dynamics 365</div>
+    <div class="eco-pill">Entra ID</div>
+    <div class="eco-pill">Microsoft Purview</div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <h2 class="section-title reveal">Sua empresa merece tecnologia à altura dos seus objetivos.</h2>
+  <p class="reveal">Nós mapeamos o que você precisa, desenhamos a arquitetura certa e entregamos. Sem surpresa na fatura.</p>
+  <a href="#contato" class="btn-primary reveal" style="font-size:16px;padding:16px 44px;">Iniciar conversa</a>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contato">
+  <div class="contact-inner">
+    <div class="reveal">
+      <div class="section-label">Contato</div>
+      <h2 class="section-title">Vamos começar.</h2>
+      <p style="font-size:16px;color:var(--muted);line-height:1.75;margin-bottom:2rem;">Conte para a gente o que tira seu sono — segurança, produtividade, escala ou tudo isso junto. A Mira resolve.</p>
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--linen);border:1px solid var(--sand);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" fill="none" stroke="var(--bronze-dark)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </div>
+          <span style="font-size:14px;color:var(--ink);">contato@mira.com.br</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--linen);border:1px solid var(--sand);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" fill="none" stroke="var(--bronze-dark)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          </div>
+          <span style="font-size:14px;color:var(--ink);">+55 (11) 00000-0000</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--linen);border:1px solid var(--sand);display:flex;align-items:center;justify-content:center;">
+            <svg width="16" height="16" fill="none" stroke="var(--bronze-dark)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <span style="font-size:14px;color:var(--ink);">São Paulo, Brasil</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <form class="contact-form" onsubmit="handleForm(event)">
+        <div class="form-group">
+          <label>Nome completo</label>
+          <input type="text" placeholder="Seu nome">
+        </div>
+        <div class="form-group">
+          <label>E-mail corporativo</label>
+          <input type="email" placeholder="voce@empresa.com">
+        </div>
+        <div class="form-group">
+          <label>Empresa</label>
+          <input type="text" placeholder="Nome da empresa">
+        </div>
+        <div class="form-group">
+          <label>Como podemos ajudar?</label>
+          <select>
+            <option value="">Selecione um tema</option>
+            <option>Implementação Microsoft</option>
+            <option>Segurança e Conformidade</option>
+            <option>Treinamentos</option>
+            <option>Inteligência Artificial</option>
+            <option>Infraestrutura Azure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mensagem</label>
+          <textarea placeholder="Conte um pouco sobre seu cenário atual..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="align-self:flex-start;font-size:14px;padding:13px 30px;">Enviar mensagem</button>
+      </form>
+      <div id="form-success" style="display:none;background:var(--linen);border:1px solid var(--sand);border-radius:12px;padding:2rem;margin-top:1rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--mahogany);margin-bottom:0.5rem;">Mensagem enviada.</div>
+        <div style="font-size:14px;color:var(--muted);">Nossa equipe entrará em contato em breve. Obrigado pelo interesse na Mira.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">Mir<span>a</span></div>
+      <div class="footer-tagline">Direção e Movimento.</div>
+      <p style="font-size:13px;color:rgba(122,101,72,0.6);line-height:1.7;max-width:260px;">Parceiro Microsoft para empresas que buscam transformação real e resultados mensuráveis.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Soluções</div>
+      <div class="footer-links">
+        <a href="#servicos">Segurança e Conformidade</a>
+        <a href="#servicos">Infraestrutura Azure</a>
+        <a href="#servicos">Produtividade M365</a>
+        <a href="#servicos">IA para Empresas</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Empresa</div>
+      <div class="footer-links">
+        <a href="#sobre">Sobre a Mira</a>
+        <a href="#diferenciais">Diferenciais</a>
+        <a href="#contato">Contato</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Contato</div>
+      <div class="footer-links">
+        <a href="mailto:contato@mira.com.br">contato@mira.com.br</a>
+        <a href="#">São Paulo, Brasil</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 Mira. Todos os direitos reservados.</div>
+    <div class="footer-partner">Parceiro Microsoft</div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => observer.observe(el));
+
+// Nav scroll effect
+const navEl = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 40) {
+    navEl.style.borderBottomColor = 'rgba(200,185,154,0.35)';
+  } else {
+    navEl.style.borderBottomColor = 'rgba(200,185,154,0.25)';
+  }
+});
+
+// Form
+function handleForm(e) {
+  e.preventDefault();
+  document.querySelector('.contact-form').style.display = 'none';
+  document.getElementById('form-success').style.display = 'block';
+}
+</script>
+</body>
+</html>
